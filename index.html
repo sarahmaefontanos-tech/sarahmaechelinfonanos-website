@@ -1,132 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Malaybalay Organic Farm, Inc.</title>
-<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/style.css">
+    <title>Malabalay Organic Farm, Inc.</title>
 </head>
 <body>
-<header>
-  <a class="logo" href="#home">🌱 Malaybalay Organic Farm</a>
-  <nav aria-label="Main">
-    <a href="#home">Home</a><a href="#shop">Shop</a><a href="#delivery">Delivery</a><a href="#about">About Us</a><a href="#contact">Contact</a>
-  </nav>
-  <button class="cartbtn" id="openCart" aria-controls="cart">Cart (<span id="count">0</span>)</button>
-</header>
-
+    <header>Malabalay Organic Farm
+    <nav>
+     <a href="home"> Home</a>
+     <a href="Shop"> Shop</a>
+     <a href="Delivery">Delivery</a>
+     <a href="Farmers"> Farmers</a>
+     <a href="about"> about</a>
+     <a href="contact"> Contact</a>
+     </nav>
+    </header>
 <main>
-<section class="hero-split" id="home">
-  <div class="wrap">
-    <div>
-      <h1>Organic food, picked in Bukidnon and brought to your door.</h1>
-      <p>Order vegetables and fruit straight from our farmers. Choose a delivery day, and follow your order until it arrives.</p>
-      <a class="btn" href="#shop">Start shopping</a> 
-    </div>
-    <div class="hero-image">
-        <img src="farm.jpg" alt="farm">
-    </div>
     
-</section>
+    <section> <!--introduction section-->
+        <h1 background-color:forestgreeen;>Fresh from our farm to your door. </h1>
+        <p background-color:forestgreen;>Organically grown vegetables and produce from
+            brgy.impalambong, Malabalay City, Bukidnon.</p>
+        <img src="images/Fruits-and-Vegetables.jpg" alt="hello" width="300" height="200" >
 
-<section>
-  <div class="wrap">
-    <h2>How it works</h2>
-    <div class="steps">
-      <div class="card step"><div class="n">1</div><h3>Pick your produce</h3><p>Browse the shop and add items to your cart.</p></div>
-      <div class="card step"><div class="n">2</div><h3>Choose a time slot</h3><p>Select the delivery or pickup day and time that suits you.</p></div>
-      <div class="card step"><div class="n">3</div><h3>Track your order</h3><p>See when it is packed, out for delivery and delivered.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="alt-bg" id="shop">
-  <div class="wrap">
-    <h2>Shop</h2>
-    <p class="note">Sample products and prices for this prototype. The farm will confirm the real catalog.</p>
-    <div class="grid" id="products"></div>
-    <div class="card"><img src="pechay.jpg" alt="Pechay" width="200" height="200"></div>
-    <div class="card"><img src="tamotoes.jpg" alt="tomatoes" width="200" height="200"></div>
-    <div class="card"><img src="carrots.jpg" alt="Carrots" width="200" height="200"></div>
-    <div class="card"><img src="eggplant.webp" alt="Eggplant" width="200" height="200"></div>
-    <div class="card"><img src="corn.jpg" alt="Corn" width="200" height="200"></div>
-    
-    </div>
-  </div>
-</section>
-
-<section id="delivery">
-  <div class="wrap">
-    <h2>Delivery</h2>
-    <p>Pick a day and time window when you check out. Delivery is planned for Malaybalay and Valencia; pickup at the farm is also offered.</p>
-    <div class="grid">
-      <div class="card"><h3>Delivery days</h3><p>Tuesday, Thursday and Saturday (sample schedule).</p></div>
-      <div class="card"><h3>Time slots</h3><p>Morning 8–11 AM, Afternoon 1–4 PM.</p></div>
-    </div>
-    <h3 style="margin-top:28px">Track an order</h3>
-    <div class="card">
-      <label for="oid">Order number</label>
-      <div style="display:flex;gap:8px"><input id="oid" placeholder="e.g. MOF-1001"><button class="btn" id="findOrder" style="padding:10px 22px">Track</button></div>
-      <p id="trackMsg" class="note" style="margin-top:10px">Place an order to get an order number.</p>
-      <ol class="track" id="track" hidden></ol>
-      <button class="btn alt" id="advance" hidden style="padding:8px 18px">Next status (demo)</button>
-    </div>
-  </div>
-</section>
-
-
-
-<section id="about">
-  <div class="wrap">
-    <h2>About Us</h2>
-    <p>Malaybalay Organic Farm, Inc. is a local farm business in Bukidnon that grows vegetables and fruit and processes passion fruit.</p>
-    <div class="grid">
-      <div class="card"><h3>Our mission</h3><p>Give local farmers a steady market and give families food they can trust.</p></div>
-      <div class="card"><h3>Organic practices</h3><p>Natural fertilizer, no synthetic pesticides, and harvests timed for freshness.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="alt-bg" id="contact">
-  <div class="wrap">
-    <h2>Contact</h2>
-    <div class="grid">
-      <form class="card" id="inq">
-        <label for="n">Name</label><input id="n" required>
-        <label for="e">Email or phone</label><input id="e" required>
-        <label for="m">Message</label><textarea id="m" rows="4" required></textarea>
-        <p style="margin-top:14px"><button class="btn" type="submit">Send message</button></p>
-        <p class="toast" id="sent" role="status"></p>
-      </form>
-      <div class="card">
-        <h3>Find the farm</h3>
-        <p>Brgy. Impalambong, Malaybalay City, Bukidnon.</p>
-        <p><a href="https://maps.google.com/maps?cid=7280202639530000993" target="_blank" rel="noopener">Open in Google Maps</a></p>
-        <p><a href="https://www.facebook.com/mofibl/" target="_blank" rel="noopener">Visit our Facebook page</a></p>
-        <p class="note">Confirm address and hours with the owner before launch.</p>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
+    <section><!-- instruction section--> 
+        <h2>How it works</h2>
+        <b>1</b><h3>Choose</h3>
+        <b>2</b><h3>Schedule</h3>
+        <b>3</b></h3>Enjoy</h3>
+    </section>
+    <section> 
+        <h2>About us</h2>
+        <p>Malabalay Organic Farm, Inc. grows fresh produce using organic practices in malaybalay city, Bukidnon. Our mission to bring healty, honestly grown food to families, and to support local farmers.</p>
+    </section>
 </main>
-
-<footer>© 2026 Malaybalay Organic Farm, Inc. · FT-Lab Activity 2, Part II · <a href="https://www.facebook.com/mofibl/" target="_blank" rel="noopener">Facebook</a></footer>
-
-<aside class="cart" id="cart" aria-label="Your cart">
-  <div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Your cart</h2><button class="cartbtn" id="closeCart">Close</button></div>
-  <div id="lines"></div>
-  <p class="price" style="margin-top:12px">Total: <span id="total">₱0</span></p>
-  <form id="checkout">
-    <label for="cn">Name</label><input id="cn" required>
-    <label for="ca">Delivery address</label><input id="ca" required>
-    <label for="cd">Day</label>
-    <select id="cd" required><option value="">Choose a day</option><option>Tuesday</option><option>Thursday</option><option>Saturday</option></select>
-    <label>Time slot</label>
-    <div class="slots"><label><input type="radio" name="slot" value="Morning 8–11 AM" checked>Morning</label><label><input type="radio" name="slot" value="Afternoon 1–4 PM">Afternoon</label><label><input type="radio" name="slot" value="Pickup at the farm">Pickup</label></div>
-    <p style="margin-top:14px"><button class="btn" type="submit">Place order</button></p>
-    <p class="toast" id="msg" role="status"></p>
-  </form>
-</aside>
 </body>
 </html>

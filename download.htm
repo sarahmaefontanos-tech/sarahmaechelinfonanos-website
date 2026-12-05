@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #quiz-iframe {
+            width: 100%;
+            height: 100vh;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <iframe id="quiz-iframe" title="Quiz content" allow="fullscreen" allowfullscreen></iframe>
+
+    <script>
+        let isTrackingActive = false;
+        let isEnableFullScreen = false;
+        let isEnableTabSwitch = false;
+        let quizStartTime = 0;
+        let expectedChildOrigin = window.location.origin;
+        let fullscreenRetryTimer = null;
+        let isTabSwitchAway = false;
+        let tabSwitchBlurTimer = null;
+        let isFullscreenRequestPending = false;
+        const TAB_SWITCH_BLUR_DELAY_MS = 1000;
+
+        function init() {
+            const iframe = document.getElementById('quiz-iframe');
+            iframe.src = "?form=b335964015328f1250b8df7f297f1dba\u0026debug=true";
+            expectedChildOrigin = new URL(iframe.src, window.location.href).origin;
+
+            setupMessageListener();
+            setupFullscreenListeners();
+            setupTabSwitchListener();
+        }
+
+        function setupMessageListener() {
+            window.addEventListener('message', (event) => {
+                const iframe = document.getElementById('quiz-iframe');
+                if (event.source !== iframe.contentWindow || event.origin !== expectedChildOrigin || !event.data) {
+                    return;
+                }
+                if (event.data.type === 'START_TRACKING') {
+                    isTrackingActive = true;
+                    isTabSwitchAway = false;
+
+                    if (event.data.config) {
+                        isEnableFullScreen = event.data.config.isEnableFullScreen || false;
+                        isEnableTabSwitch = event.data.config.isEnableTabSwitch || false;
+                        quizStartTime = event.data.config.start || 0;
+                    }
+
+                    if (isEnableFullScreen) {
+                        checkAndPromptFullscreen();
+                    }
+                }
+
+                if (event.data.type === 'STOP_TRACKING') {
+                    isTrackingActive = false;
+                    isEnableFullScreen = false;
+                    isEnableTabSwitch = false;
+                    isTabSwitchAway = false;
+                    clearTimeout(tabSwitchBlurTimer);
+                    clearTimeout(fullscreenRetryTimer);
+                    document.getElementById('full-screen-container')?.remove();
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        document.exitFullscreen().catch(() => {});
+                    }
+                }
+            });
+        }
+
+        function setupFullscreenListeners() {
+            const events = [
+                'fullscreenchange',
+                'mozfullscreenchange',
+                'webkitfullscreenchange',
+                'MSFullscreenChange'
+            ];
+
+            events.forEach(eventName => {
+                document.addEventListener(eventName, handleFullscreenChange);
+            });
+        }
+
+        function checkAndPromptFullscreen() {
+            if (!isEnableFullScreen) return;
+
+            const now = Date.now() / 1000;
+            const buffer = 2;
+            const threshold = quizStartTime + buffer;
+
+            if (now < threshold) {
+                clearTimeout(fullscreenRetryTimer);
+                fullscreenRetryTimer = setTimeout(checkAndPromptFullscreen, Math.ceil((threshold - now) * 1000));
+                return;
+            }
+
+            const isFullscreen = !!(
+                document.fullscreenElement ||
+                document.mozFullScreenElement ||
+                document.webkitFullscreenElement ||
+                document.msFullscreenElement
+            );
+
+            if (!isFullscreen) {
+                showFullscreenPrompt();
+            }
+        }
+
+        function handleFullscreenChange() {
+            if (!isTrackingActive) return;
+
+            const isFullscreen = !!(
+                document.fullscreenElement ||
+                document.mozFullScreenElement ||
+                document.webkitFullscreenElement ||
+                document.msFullscreenElement
+            );
+
+            if (!isFullscreen) {
+                sendToChild({
+                    type: 'TRACKING_EVENT',
+                    event: {
+                        timestamp: Date.now(),
+                        eventType: 'fullscreen_exit',
+                        fullScreenSize: `${screen.width},${screen.height}`
+                    }
+                });
+
+                if (isEnableFullScreen) {
+                    checkAndPromptFullscreen();
+                }
+            }
+        }
+
+        function showFullscreenPrompt() {
+            if (document.getElementById('full-screen-container')) {
+                return;
+            }
+
+            const overlay = document.createElement('div');
+            overlay.id = 'full-screen-container';
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                backdrop-filter: blur(10px);
+                background-color: rgba(0, 0, 0, 0.7);
+                z-index: 9999;
+                color: #FFFFFF;
+                text-align: center;
+                padding: 20px;
+            `;
+
+            overlay.innerHTML = `
+                <h1 style="margin: 0 0 10px; font-size: 36px; font-weight: bold;">
+                    Enter Fullscreen Mode
+                </h1>
+                <p style="margin: 0 0 20px; font-size: 18px; opacity: 0.9;">
+                    In order to continue, please enter fullscreen mode.
+                </p>
+                <button id="full-screen-start" style="
+                    padding: 15px 40px;
+                    background-color: #0d6efd;
+                    color: #FFFFFF;
+                    border: none;
+                    border-radius: 8px;
+                    cursor: pointer;
+                    font-size: 18px;
+                    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                    transition: background-color 0.3s, transform 0.2s;">
+                    Enter Fullscreen Mode
+                </button>
+            `;
+
+            const button = overlay.querySelector('#full-screen-start');
+            button.addEventListener('mouseover', () => {
+                button.style.backgroundColor = '#0b5ed7';
+                button.style.transform = 'scale(1.05)';
+            });
+            button.addEventListener('mouseout', () => {
+                button.style.backgroundColor = '#0d6efd';
+                button.style.transform = 'scale(1)';
+            });
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                isFullscreenRequestPending = true;
+                clearTimeout(tabSwitchBlurTimer);
+                try {
+                    await requestFullscreen();
+                    overlay.remove();
+                } catch (err) {
+                    button.disabled = false;
+                    console.error('Fullscreen error:', err.message);
+                } finally {
+                    isFullscreenRequestPending = false;
+                    clearTimeout(tabSwitchBlurTimer);
+                    if (document.hasFocus()) {
+                        setTabSwitchAway(false);
+                    }
+                }
+            });
+
+            document.body.appendChild(overlay);
+        }
+
+        function requestFullscreen() {
+            const element = document.documentElement;
+            if (element.requestFullscreen) {
+                return element.requestFullscreen();
+            } else if (element.mozRequestFullScreen) {
+                return Promise.resolve(element.mozRequestFullScreen());
+            } else if (element.webkitRequestFullscreen) {
+                return Promise.resolve(element.webkitRequestFullscreen(Element.ALLOW_KEYBOARD_INPUT));
+            } else if (element.msRequestFullscreen) {
+                return Promise.resolve(element.msRequestFullscreen());
+            }
+            return Promise.reject(new Error('Fullscreen is not supported by this browser.'));
+        }
+
+        function setupTabSwitchListener() {
+            document.addEventListener('visibilitychange', handleTabSwitch);
+            window.addEventListener('blur', handleWindowBlur);
+            window.addEventListener('focus', handleWindowFocus);
+        }
+
+        function handleTabSwitch() {
+			if (document.hidden) {
+				clearTimeout(tabSwitchBlurTimer);
+				setTabSwitchAway(true);
+			} else if (document.hasFocus()) {
+				handleWindowFocus();
+			}
+		}
+
+		function handleWindowBlur() {
+			clearTimeout(tabSwitchBlurTimer);
+			tabSwitchBlurTimer = setTimeout(function() {
+				tabSwitchBlurTimer = null;
+				if (!isFullscreenRequestPending && !document.hasFocus()) {
+					setTabSwitchAway(true);
+				}
+			}, TAB_SWITCH_BLUR_DELAY_MS);
+		}
+
+		function handleWindowFocus() {
+			clearTimeout(tabSwitchBlurTimer);
+			tabSwitchBlurTimer = null;
+			if (!document.hidden) {
+				setTabSwitchAway(false);
+			}
+		}
+
+		function setTabSwitchAway(isAway) {
+			if (!isTrackingActive || !isEnableTabSwitch) {
+				if (!isAway) {
+					isTabSwitchAway = false;
+				}
+				return;
+			}
+
+			if (!isAway) {
+				isTabSwitchAway = false;
+				return;
+			}
+
+			if (isTabSwitchAway) return;
+			isTabSwitchAway = true;
+
+            sendToChild({
+                type: 'TRACKING_EVENT',
+                event: {
+                    timestamp: Date.now(),
+					eventType: 'tab_switch_away'
+                }
+            });
+        }
+
+        function sendToChild(message) {
+            const iframe = document.getElementById('quiz-iframe');
+            iframe.contentWindow.postMessage(message, expectedChildOrigin);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -40,6 +40,7 @@ a{color:var(--green)
 header{position:sticky;
   top:0;
   z-index:10;
+  background:var(--green);
 
 }
 .bar{max-width:1040px;
@@ -63,7 +64,7 @@ nav a{color:#fff;
   border-radius:99px;
   font-size:.9rem
 }
-nav a:hover{background: var(--green))
+nav a:hover{background: var(--green)
 }
 @media(max-width:640px){nav{width:100%;
   overflow-x:auto;
@@ -99,10 +100,7 @@ section{max-width:1040px;
   border:2px solid var(--green);
   color:var(--green)
 }
-/* Hero */
-/*.hero{text-align:center;
-  padding:80px 16px;
-  /* Hero */
+
 .hero{
   max-width:none;
   text-align:center
@@ -117,10 +115,9 @@ section{max-width:1040px;
   margin:0 auto 1.4em
 }
 
-/* iOS and many mobile browsers ignore "fixed", so fall back to normal scrolling */
                 
 .banner{
-  max-width:none;            /* span the full width (section is normally capped at 1040px) */
+  max-width:none;            
   margin:0;
   min-height:480px;
   display:flex;

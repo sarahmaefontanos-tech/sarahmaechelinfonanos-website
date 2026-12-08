@@ -108,8 +108,8 @@ section{max-width:1040px;
 .hero h1{
   max-width:18ch;
   margin:0 auto .4em;
-  color:#fff;                /* your h1 is green by default, which is hard to read on the photo */
-}
+  color:#fff; 
+}               
 .hero p{
   max-width:60ch;
   margin:0 auto 1.4em
@@ -117,29 +117,23 @@ section{max-width:1040px;
 
                 
 .banner{
-  max-width:none;            
+  max-width:none;
   margin:0;
-  min-height:480px;
+  min-height:420px;          
   display:flex;
-  align-items:center;        /* centers the hero text vertically */
+  align-items:center;
   justify-content:center;
   color:#fff;
   background:
-    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),   /* dark overlay for readability */
-    url("images/farm.jpg") center / cover no-repeat fixed;
+    linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,.45)),
+    url("../images/farm.jpg") center / cover no-repeat;  
 }
-/* iOS and many mobile browsers ignore "fixed", so fall back to normal scrolling */
+
 @media(max-width:800px){
   .banner{background-attachment:scroll}
 }
 
-/*.hero h1{max-width:18ch;
-  margin:0 auto .4em
-}
-.hero p{max-width:60ch;
-  margin:0 auto 1.4em
-}
-/* Cards & grids */
+
 .grid{display:grid;
   gap:16px;
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr))
